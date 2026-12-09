@@ -1990,7 +1990,7 @@
     const placements = getPlacements();
     if (!placements.length) return;
     if (!window.jspdf?.jsPDF) {
-      toast("The PDF library is unavailable. Check the internet connection and reload.", "error");
+      toast("The PDF library failed to load. Reload the page to try again.", "error");
       return;
     }
 

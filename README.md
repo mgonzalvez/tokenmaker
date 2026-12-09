@@ -183,9 +183,9 @@ GitHub Pages requires `index.html` at the publishing root. The included `.nojeky
 
 ## External Dependency
 
-- [jsPDF 2.5.1](https://github.com/parallax/jsPDF) — MIT licensed, pinned to an exact cdnjs URL with Subresource Integrity verification.
+- [jsPDF 2.5.1](https://github.com/parallax/jsPDF) — MIT licensed, vendored verbatim at `vendor/jspdf.umd.min.js` (downloaded from cdnjs; provenance and SHA-512 hash are recorded in a comment above the script tag in `index.html`).
 
-Token design, project save/load, image export, and sheet previews remain available if jsPDF cannot load. Only PDF export requires the dependency and an internet connection.
+Token design, project save/load, image export, and sheet previews remain available independently of jsPDF. The fallback toast only appears if the vendored file itself fails to load; PDF export no longer requires an internet connection.
 
 ## Privacy and Security
 

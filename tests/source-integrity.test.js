@@ -26,11 +26,19 @@ test("all local scripts and styles referenced by index.html exist", () => {
   for (const ref of refs) assert.ok(fs.existsSync(path.join(root, ref)), ref);
 });
 
-test("release metadata and external dependency integrity are present", () => {
+test("release metadata is present", () => {
   assert.match(html, /rel="canonical" href="https:\/\/tokenmaker\.gonzhome\.us\/"/);
   assert.match(html, /rel="icon" href="favicon\.svg"/);
-  assert.match(html, /integrity="sha512-[A-Za-z0-9+/=]+"/);
-  assert.match(html, /crossorigin="anonymous"/);
+});
+
+test("jsPDF is vendored locally instead of loaded from a CDN", () => {
+  const vendorPath = path.join(root, "vendor", "jspdf.umd.min.js");
+  assert.ok(fs.existsSync(vendorPath), "vendor/jspdf.umd.min.js must exist");
+  const vendor = fs.readFileSync(vendorPath, "utf8");
+  assert.match(vendor, /jspdf/i);
+  assert.ok(vendor.length > 200 * 1024, "vendored jsPDF looks truncated");
+  assert.match(html, /<script src="vendor\/jspdf\.umd\.min\.js"><\/script>/);
+  assert.doesNotMatch(html, /<script[^>]+src="https?:/, "no external script tags allowed");
 });
 
 test("GitHub Pages custom domain is configured", () => {

@@ -1,8 +1,8 @@
 # TokenMaker — TODO
 
-Resumed work list from the code review on 2026-11-11. Group 1, group 2, and CI are done; group 3 items 2–6 are queued.
+Resumed work list from the code review on 2026-11-11. Group 1, group 2, CI, jsPDF vendoring, and the 2026-12-09 import-zoom fix are done. Session autosave is the next queued item.
 
-Last audit: **53 tests passing** (`node --test tests/*.test.js`). Repo: `mgonzalvez/tokenmaker`, branch `main`, deployed to https://tokenmaker.gonzhome.us/ (Pages, GitHub Actions build).
+Last audit: **55 tests passing** (`node --test tests/*.test.js`). Repo: `mgonzalvez/tokenmaker`, branch `main`, deployed to https://tokenmaker.gonzhome.us/ (Pages, GitHub Actions build).
 
 ---
 
@@ -24,28 +24,18 @@ Last audit: **53 tests passing** (`node --test tests/*.test.js`). Repo: `mgonzal
 - [x] `aria-pressed` on all segmented toggles; `aria-live` moved from the icon grid to the icon count.
 - [x] README + AGENTS.md updated (rules 6, 10–13).
 
+### Group 3 — CI and vendor (completed 2026-12)
+- [x] CI workflow: `.github/workflows/deploy-pages.yml` (Node 24, release checks, icon-manifest drift guard, Pages Actions deploy), source-integrity test for it, Pages flipped to Actions, domain verified.
+- [x] **Vendor jsPDF locally** (2026-12-09): `vendor/jspdf.umd.min.js` is 2.5.1 downloaded verbatim from cdnjs; the SRI hash in the `index.html` comment confirms byte-identical content. CDN `<script>` tag replaced, fallback toast reworded (no longer mentions the internet), source-integrity test asserts the local file exists, is referenced, and that no external `<script src>` tags remain. Verified end-to-end in headless Chrome: PDF export downloads a valid PDF with no network dependency. README updated.
+
+### Bug fix (2026-12-09)
+- [x] **Imported artwork rendered zoomed in** (user report @acs_kiroshi): scale/fit tuned for a previous artwork (e.g. a "Fill shape" run at 160%) persisted into the draft, so every subsequent import started zoomed and cropped. `handleArtworkUpload()` now resets `iconScale` to 100 and `iconFit` to `"fit"`, with a toast when a zoom setting is overwritten. Source-integrity regression test added; flow reproduced and verified in headless Chrome.
+
 ---
 
 ## Group 3 — remaining (recommended order)
 
-### 1. CI workflow — ~15–20 min
-**Why:** 53 tests and zero CI. Every sibling repo has one.
-- [x] Added `.github/workflows/deploy-pages.yml`: Node 24, `node --check app.js layout-engine.js scripts/build-icon-manifest.mjs`, `node --test tests/*.test.js`, icon-manifest drift check, upload static artifact, `github-pages` deploy environment with `url: ${{ steps.deployment.outputs.page_url }}`, `workflow_dispatch` enabled.
-- [x] Added a source-integrity test asserting the workflow runs the same release checks.
-- [x] Flip Pages from branch build to Actions:
-  ```bash
-  gh api -X PUT repos/mgonzalvez/tokenmaker/pages -f build_type=workflow
-  ```
-  (`gh` is authenticated on this machine.)
-- [x] Confirm the first run goes green and the custom domain still resolves.
-
-### 2. Vendor jsPDF locally — ~20–30 min
-**Why:** PDF export is the whole point of the tool, and it currently depends on a CDN script (`index.html:649`).
-- Download `jspdf.umd.min.js` (2.5.1, ~300 KB) into `vendor/`, replace the CDN `<script>` tag, keep the existing "PDF library unavailable" fallback.
-- Add a source-integrity test asserting the local file exists and is referenced.
-- Optional: bump jsPDF to a current release while vendoring.
-
-### 3. Session autosave / recovery — ~60–90 min
+### 1. Session autosave / recovery — ~60–90 min
 **Why:** a refresh loses the entire project; `beforeunload` (`app.js:2478`) only warns.
 - Debounced snapshot of `serializeProject()` to `localStorage` (key e.g. `tokenmaker-session-v1`), ~2 s after the last change.
 - Size guard: localStorage is roughly 5 MB; a 10 MB raster upload's data URL will not fit. Skip rasters above a threshold and tell the user to save the JSON.
@@ -53,27 +43,26 @@ Last audit: **53 tests passing** (`node --test tests/*.test.js`). Repo: `mgonzal
 - Tests: round-trip serialization, the size guard, version mismatch handling.
 - Project JSON export remains the durable artifact; autosave is only crash recovery.
 
-### 4. Value input validation + honest units — ~20–30 min
+### 2. Value input validation + honest units — ~20–30 min
 **Why:** `index.html:350` is `type="text"` with `inputmode="numeric"` and `maxlength="5"` — anything is accepted. `valueSize` is labelled "px" (`app.js:957`, `app.js:2368`) but is really a 1000-unit viewBox measure.
 - Validate/normalize the value (digits, optional sign, cap length), clamp `valueSize` in `valueTextMarkup` (already clamped at render, but the UI should agree).
 - Relabel size units, e.g. "size" with the equivalent printed inches shown alongside.
 
-### 5. `confirm()` dialogs → `<dialog>` — ~40–60 min
-**Why:** native `confirm()` (`app.js:1239`, `app.js:1453`) is unstyled and inconsistent with the license modal already in the app.
+### 3. `confirm()` dialogs → `<dialog>` — ~40–60 min (deferred: polish only)
+**Why (weaker than originally listed):** native `confirm()` works, is accessible, and blocks correctly — the only defect is cosmetic inconsistency with the license modal. Reevaluated 2026-12-09: do this only if already touching those code paths.
 - One reusable modal component (Escape closes, focus return, aria labelled).
 - Wire delete-design and clear-sheet through it.
 
-### 6. Repo weight — ~10–15 min
-**Why:** 13.4 MB on GitHub; two tracked files are referenced only in the README.
-- Move or delete `token example.pdf` (1.2 MB) and `Hex_grid_token_template_blank.png` (800 KB).
-- Honest caveat: deleting them does **not** shrink the 14 MB history — that would need a history rewrite, not worth it for 2 MB.
-- Keep debug artifacts out of the site root: `user_request_*/`, `no borders  issue/`, `blank preview when pointy top is selected.png` are gitignored but still sit in the working directory.
+### 4. Repo weight — **won't do** (reevaluated 2026-12-09)
+The two README-only files (`token example.pdf` 1.2 MB, `Hex_grid_token_template_blank.png` 800 KB) are documented in AGENTS.md as intentionally committed reproducibility references. Deleting them does not shrink the 14 MB git history (that needs a rewrite, not worth it), and no user ever sees the repo weight. Closed with no action.
+
+Debug artifacts (`user_request_*/`, `no borders  issue/`, `blank preview when pointy top is selected.png`) stay gitignored in the working directory; no action needed.
 
 ---
 
 ## Nice-to-have (unscheduled)
 
-- Playwright e2e in CI (~45 min): actually load the page, click through designer → sheet → PDF export. No headless browser is installed locally, so runtime behaviour (PDF guides, autosave restore) is currently verified only by unit tests and source assertions.
+- E2E smoke test in CI: actually load the page, upload an image, export a PDF. A working headless-Chrome + CDP harness pattern (Node's built-in WebSocket + `DOM.setFileInputFiles` + `Page.setDownloadBehavior`, zero dependencies) was proven on 2026-12-09 while fixing the import-zoom bug and verifying jsPDF vendoring — reuse it instead of installing Playwright.
 - Undo/redo in the designer.
 - "Fill shape" applied to all designs in a project at once.
 - Octagon-aware guide geometry beyond the dashed outline.
