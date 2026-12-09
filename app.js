@@ -1056,6 +1056,12 @@
     }
 
     const name = file.name.replace(/\.[^.]+$/, "") || "Uploaded artwork";
+    const hadCustomZoom = state.draft.iconScale !== 100 || state.draft.iconFit !== "fit";
+    // Fresh artwork always starts at neutral zoom. Scale/fit tuned for a
+    // previous artwork (e.g. a "Fill shape" run) would otherwise make the
+    // newly imported image appear zoomed in and cropped.
+    state.draft.iconScale = 100;
+    state.draft.iconFit = "fit";
     try {
       if (file.type === "image/svg+xml") {
         const sourceText = await file.text();
@@ -1094,6 +1100,8 @@
       renderIconLibrary();
       if (aspectFit(state.draft) < 0.98) {
         toast(`${name} is ready. It is not square, so use "Crop to fill" or "Fill shape" to cover the whole token.`);
+      } else if (hadCustomZoom) {
+        toast(`${name} is ready to use. Zoom was reset to 100% for the new artwork.`);
       } else {
         toast(`${name} is ready to use.`);
       }

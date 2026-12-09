@@ -209,3 +209,13 @@ test("the preview shows the bleed that the sheet will print", () => {
   assert.match(app, /els\.tokenPreview\.setAttribute\("viewBox", sourceRoot\.getAttribute\("viewBox"\)/);
   assert.match(app, /const scaleX = previewViewBox\.width \/ 1000;/);
 });
+
+test("importing new artwork resets the zoom left over from previous artwork", () => {
+  const uploadFn = app.slice(
+    app.indexOf("async function handleArtworkUpload(file)"),
+    app.indexOf("function measureRaster("),
+  );
+  assert.ok(uploadFn.length > 0, "handleArtworkUpload not found");
+  assert.match(uploadFn, /state\.draft\.iconScale = 100;/);
+  assert.match(uploadFn, /state\.draft\.iconFit = "fit";/);
+});
