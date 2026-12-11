@@ -1035,7 +1035,7 @@
       button.className = `icon-card${selectedId === icon.id ? " active" : ""}`;
       button.type = "button";
       button.title = `${icon.name} · ${icon.category}`;
-      button.innerHTML = `<img src="${escapeXml(icon.thumbnail)}" alt="" loading="lazy" decoding="async"><span>${escapeXml(icon.name)}</span>`;
+      button.innerHTML = `<img src="${escapeXml(icon.thumbnail)}" alt="" width="46" height="46" loading="lazy" decoding="async"><span>${escapeXml(icon.name)}</span>`;
       button.addEventListener("click", () => selectIcon(icon));
       fragment.append(button);
     });
@@ -2231,6 +2231,9 @@
     els.themeBtn.addEventListener("click", () => {
       const theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
       document.documentElement.dataset.theme = theme;
+      document.documentElement.style.colorScheme = theme;
+      const themeColorMeta = document.getElementById("theme-color-meta");
+      if (themeColorMeta) themeColorMeta.setAttribute("content", theme === "dark" ? "#090b10" : "#f4f7fb");
       try {
         localStorage.setItem("tokenmaker-theme", theme);
       } catch {}

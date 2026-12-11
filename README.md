@@ -66,6 +66,7 @@ Editing a design that is already in the project changes the draft only. The prev
 - Focus a placed token on the sheet preview and press the left or right arrow key to swap it with its neighbour — no mouse or drag required.
 - Shape, unit, artwork-fit, value-placement, and drag-target controls report their state with `aria-pressed`.
 - The icon count and error messages are announced through `aria-live` regions; the tutorial responds to `Escape`.
+- A skip link jumps to the main content; focus rings fall back to real outlines in forced-colors mode.
 - Motion is reduced when the browser reports `prefers-reduced-motion`.
 
 ## Run Locally

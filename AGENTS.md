@@ -20,6 +20,40 @@ TokenMaker is a static, framework-free GitHub Pages application. It has no build
 12. Draft edits never mutate a saved design until `addOrUpdateDesign()` runs. `designSignature()` is the canonical comparison used both for the "draft differs from saved design" note (`updateDesignSyncNote()`, called from `setDirty()`) and for the token markup cache key.
 13. Every pointer interaction has a keyboard equivalent: arrow keys nudge the active preview target (Shift for a larger step), and arrow keys swap a focused placed token with its neighbour. Toggle controls must set `aria-pressed` through `setToggleActive()` rather than only an `active` class.
 
+## Design standard (adopted 2026-12-11)
+
+- TokenMaker adopts the Gonzhome PnP Design Standard (portfolio root
+  `DESIGN-STANDARD.md`; reference implementation `card_extractor/`). The
+  stylesheet previously used an older token generation (`--text`, `--border`,
+  `#1769ff` accent, violet, 26/18/13/10 px radii, panel blur, hover-lift);
+  it now carries the canonical denim-blue token block verbatim (light + dark)
+  with one site addition: `--page: #ffffff` (the paper preview stays white in
+  both themes).
+- Surfaces are opaque `--surface-solid` (no panel blur; blur remains only on
+  the sticky header). Buttons are flat: `--accent-solid` / `--accent-solid-hover`
+  replaces the old blue→violet gradients. The decorative page grid and the
+  token-stage radial glow are removed; the two editing stages keep the one
+  allowed functional grid (`--stage-grid`, 24 px).
+- Font weights are limited to 400/500/600/700; numeric readouts (outputs,
+  number inputs, pills, steppers, range labels, hex fields) use `--mono`.
+  Radii use the 12/9/8/7 token scale; `999px` pills and `50%` circles stay.
+- Stale-CSS resilience: every inline SVG in `index.html` carries light-theme
+  presentation attributes **and** intrinsic `width`/`height` attributes (the
+  search magnifier once rendered as a 1409 px black ring without them). The
+  generated icon thumbnails (`<img width="46" height="46">`) and
+  `#token-preview` (`width="440" height="440"`) are constrained the same way.
+  Keep these attributes when editing markup.
+- Accessibility: skip link → `#main-content` (with `scroll-margin-top`),
+  hardened theme bootstrap (validated key + `color-scheme`), `theme-color`
+  meta synced in the `theme-btn` handler, file inputs are `.sr-only`
+  (focusable) instead of `hidden`, forced-colors outline fallback,
+  `touch-action: manipulation` on controls (drag surfaces keep `none`),
+  safe-area insets on header/footer, 44 px header buttons at ≤580 px,
+  `text-wrap: balance` headings, global reduced-motion block.
+- Stylesheet link is versioned (`styles.css?v=YYYYMMDD`); the source-integrity
+  test strips query strings before checking referenced files exist. Bump the
+  version whenever tokens or markup structure change together.
+
 ## Project State
 
 ```js

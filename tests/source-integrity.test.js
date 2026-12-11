@@ -23,7 +23,11 @@ test("all local scripts and styles referenced by index.html exist", () => {
   const refs = [...html.matchAll(/(?:src|href)="([^"]+)"/g)]
     .map((match) => match[1])
     .filter((ref) => !/^(?:https?:|mailto:|tel:|#)/.test(ref));
-  for (const ref of refs) assert.ok(fs.existsSync(path.join(root, ref)), ref);
+  for (const ref of refs) {
+    // Cache-busting query strings (styles.css?v=YYYYMMDD) are expected.
+    const file = ref.split("?")[0];
+    assert.ok(fs.existsSync(path.join(root, file)), ref);
+  }
 });
 
 test("release metadata is present", () => {
