@@ -50,6 +50,8 @@ TokenMaker is a static, framework-free GitHub Pages application. It has no build
   `touch-action: manipulation` on controls (drag surfaces keep `none`),
   safe-area insets on header/footer, 44 px header buttons at ≤580 px,
   `text-wrap: balance` headings, global reduced-motion block.
+- No eyebrow/step-label kickers: panel titles and the intro are plain
+  headings (family pattern; swept 2026-12-11 — `styles.css?v=20261211b`).
 - Stylesheet link is versioned (`styles.css?v=YYYYMMDD`); the source-integrity
   test strips query strings before checking referenced files exist. Bump the
   version whenever tokens or markup structure change together.

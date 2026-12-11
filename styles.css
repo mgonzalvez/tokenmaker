@@ -395,16 +395,6 @@ main {
   font-size: 0.95rem;
 }
 
-.eyebrow,
-.step-label {
-  margin: 0;
-  color: var(--accent);
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
-}
-
 .workflow-tabs {
   padding: 5px;
   display: flex;
